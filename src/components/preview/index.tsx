@@ -30,7 +30,7 @@ const PageBreakLine = React.memo(
     pagePadding: number;
   }) => {
     // 预览中 #resume-preview 有 padding-top，内容从 pagePadding 位置开始
-    // 每页能容纳 contentPerPagePx 高度的内容（与 Puppeteer PDF margin 一致）
+    // 每页能容纳 contentPerPagePx 高度的内容（与本地 A4 PDF margin 一致）
     // 第 N 页结束位置 = pagePadding + N * contentPerPagePx
     const top = pagePadding + pageNumber * contentPerPagePx;
 
@@ -155,7 +155,7 @@ const PreviewPanel = React.forwardRef<HTMLDivElement, PreviewPanelProps>(
       const MM_TO_PX = 3.78;
       const A4_HEIGHT_PX = 297 * MM_TO_PX;
 
-      // 与 Puppeteer PDF 导出一致：margin: pagePadding px（上下各一份）
+      // 与本地 A4 PDF 导出一致：margin: pagePadding px（上下各一份）
       // 每页可用内容高度 = A4 总高度 - 上 margin - 下 margin
       const baseContentPerPage = A4_HEIGHT_PX - 2 * pagePadding;
 
