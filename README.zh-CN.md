@@ -1,157 +1,73 @@
-<div align="center">
+# ✨ Magic Resume Desktop
 
-# ✨ Magic Resume ✨
+Magic Resume Desktop 是一个**完全本地运行**的简历编辑器，使用 Python 与 PySide6 构建。无需账号、浏览器或应用服务器；简历和图片保存在本机 SQLite 数据库中，导入、预览、校对与导出都在本机完成。
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-![TanStack Start](https://img.shields.io/badge/TanStack_Start-latest-black)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-10.0-purple)
+## 功能
 
-<a href="https://trendshift.io/repositories/13077" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13077" alt="Magic Resume | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+- 🖥️ 原生桌面界面、实时预览、自动保存、撤销 / 重做和多份简历管理；可选将简历自动镜像为本机文件夹中的 JSON 备份
+- 📝 个人简介、技能、工作 / 项目 / 教育经历、自定义模块与条目、证书和作品图片
+- ✍️ 富文本编辑（粗体、斜体、下划线、有序 / 无序列表）；支持头像、联系方式字段、图标和显示顺序
+- 🎨 9 种本地模板、主题色、字号、字体、行距、页边距与模块间距设置
+- 🔎 离线规则校对和安全的文字格式整理；不会把简历发送到云端，也不会自动改写
+- 📄 导出 A4 / 长页 PDF、长页 PNG、Markdown；支持本机打印
+- 🔁 导入 / 导出 JSON，导入 Markdown、文本和可提取文本的 PDF；可读取旧版 Magic Resume 网页数据
+- 🔐 编辑和导出过程不调用云端 AI、网络 API 或远程图片。为遵守本地运行要求，Web 版依赖云端的 AI 润色 / 语法服务未接入；扫描版 PDF 目前需要先在本机 OCR，再导入文本
 
+## 启动
 
-简体中文 | [English](./README.md)
+需要 Python 3.10 或更新版本。桌面端使用 PySide6 Essentials（不包含 Qt WebEngine），不需要 Node.js、pnpm、Docker 或浏览器。
 
-</div>
+### Windows
 
-Magic Resume 是一个现代化的在线简历编辑器，让创建专业简历变得简单有趣。基于 TanStack Start 和 Motion 构建，支持实时预览和自定义主题。
-
-## 📸 项目截图
-
-<img width="1920" height="1440" alt="85_1x_shots_so" src="https://github.com/user-attachments/assets/4667e49a-7bf2-4379-9390-725e42799dc7" />
-
-
-## ✨ 特性
-
-- 🚀 基于 TanStack Start 构建
-- 💫 流畅的动画效果 (Motion)
-- 🎨 自定义主题支持
-- 🌙 深色模式
-- 📤 导出为 PDF
-- 🔄 实时预览
-- 💾 自动保存
-- 🔒 硬盘级存储
-
-## 🛠️ 技术栈
-
-- TanStack Start
-- TypeScript
-- Motion
-- Tiptap
-- Tailwind CSS
-- Zustand
-- Shadcn/ui
-- Lucide Icons
-
-## 🚀 快速开始
-
-1. 克隆项目
-
-```bash
-git clone git@github.com:JOYCEQL/magic-resume.git
-cd magic-resume
+```powershell
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
 ```
 
-2. 安装依赖
+也可以先安装依赖后双击 `start.bat`。
+
+### macOS / Linux
 
 ```bash
-pnpm install
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
 ```
 
-3. 启动开发服务器
+也可以通过模块启动：
 
 ```bash
-pnpm dev
+python -m resume_desktop
 ```
 
-4. 打开浏览器访问 `http://localhost:3000`
-
-## 📦 构建打包
+开发安装（可选）：
 
 ```bash
-pnpm build
+pip install -e .
+magic-resume
 ```
 
-## 🐳 Docker 部署
+## 本机数据位置
 
-### Docker Compose
+应用首次启动会在用户数据目录中创建 `resumes.sqlite3`：
 
-1. 确保你已经安装了 Docker 和 Docker Compose
+- Windows：`%LOCALAPPDATA%\MagicResume\resumes.sqlite3`
+- macOS：`~/Library/Application Support/MagicResume/resumes.sqlite3`
+- Linux：`$XDG_DATA_HOME/magic-resume/resumes.sqlite3`；未设置时为 `~/.local/share/magic-resume/resumes.sqlite3`
 
-2. 在项目根目录运行：
+侧边栏的“打开本地数据文件夹”可直接打开该目录；“设置本地备份文件夹”可将每份简历自动镜像为独立 JSON 文件。此备份是单向本机写入，不会自动合并文件夹中的更改；也可手动导入 JSON，导入会创建新的简历，不会覆盖原文件。
+
+## 开发与测试
 
 ```bash
-docker compose up -d
+python -m unittest discover -s tests -v
 ```
 
-这将会：
+核心数据模型、SQLite 存储和简历预览仅使用本地 Python 代码，不会发起网络请求。旧版 Web/Node 源码仍保留在仓库中用于迁移参考；当前桌面端入口是 `main.py` / `python -m resume_desktop`，运行时不启动旧网页服务，也不读取网页端环境变量。
 
-- 自动构建应用镜像
-- 在后台启动容器
+## 协议
 
-
-
-## 📝 开源协议与商业授权
-
-本项目源代码基于 **Apache 2.0** 协议开源，但附带**严格的商业使用限制**：
-
-- **个人免费**：仅限个人非商业目的（如个人学习交流、制作个人简历）免费使用。
-- **商用需授权**：严禁未经授权的商业化使用。任何组织或个人，若将其作为服务（SaaS/PaaS等）向公众提供以获取利益，或作为企业商业运营使用，或进行二次商业化开发，**无论是否修改源代码，均须获取商业授权**。
-
-详情请查看 [LICENSE](LICENSE) 文件。
-
-## 🗺️ 路线图
-
-- [x] AI 辅助编写
-- [x] 多语言支持
-- [ ] 支持更多简历模板
-- [ ] 更多格式导出
-- [x] 自定义模型
-- [x] 自动一页纸
-- [ ] 导入 PDF, Markdown 等
-- [ ] 在线简历托管
-
-## 📈 Star History
-
-<a href="https://star-history.com/#JOYCEQL/magic-resume&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date" />
- </picture>
-</a>
-
-## 📞 联系方式
-
-可以通过以下方式关注最新动态:
-
-- 作者：SiYue
-- X: @GuangzhouY81070
-- Discord: 欢迎加入群组 https://discord.gg/9mWgZrW3VN
-- 邮箱：18806723365@163.com
-  
-
-- 项目主页：https://github.com/JOYCEQL/magic-resume
-
-## 🌟 支持项目
-
-<img src="https://github.com/JOYCEQL/picx-images-hosting/raw/master/pintu-fulicat.com-1741081632544.26lmg2uc2m.webp" width="320"  alt="图片描述">
-
-## ❤️ 赞助名单
-
-<div align="center">
-  <h3>Sponsors</h3>
-  <p>如果您赞助了本项目，但没展示在这里，请联系我。</p>
-  <p>
-    <a href="https://github.com/yj147">
-      <img src="https://github.com/yj147.png?size=40" width="40" height="40" alt="@yj147" />
-    </a>
-    <a href="https://github.com/someone1128">
-      <img src="https://github.com/someone1128.png?size=40" width="40" height="40" alt="@someone1128" />
-    </a>
-    <!-- 在这里继续添加赞助者：
-    <a href="https://github.com/<username>">
-      <img src="https://github.com/<username>.png?size=40" width="40" height="40" alt="@<username>" />
-    </a>
-    -->
-  </p>
-</div>
+项目协议及使用限制请查看 [LICENSE](LICENSE)。

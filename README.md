@@ -1,157 +1,73 @@
-<div align="center">
+# ✨ Magic Resume Desktop
 
-# ✨ Magic Resume ✨
+Magic Resume Desktop is a **fully local** resume editor built with Python and PySide6. It needs no account, browser, or application server. Resumes and images stay in a local SQLite database; editing, preview, proofreading, import, and export run on-device.
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-![TanStack Start](https://img.shields.io/badge/TanStack_Start-latest-black)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-10.0-purple)
+## Features
 
-<a href="https://trendshift.io/repositories/13077" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13077" alt="Magic Resume | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+- 🖥️ Native UI, live preview, autosave, undo/redo, and multiple local resumes; optional JSON mirroring to a chosen folder on this device
+- 📝 Summary, skills, work/projects/education, custom sections and entries, certificates, and portfolio images
+- ✍️ Rich text (bold, italic, underline, ordered/unordered lists), profile photos, contact fields, icons, and field ordering
+- 🎨 Nine local templates plus theme color, typography, line-height, page padding, and spacing controls
+- 🔎 Offline rule-based proofreading and conservative text formatting; no content is sent to a cloud service
+- 📄 Export A4/long-page PDF, long PNG, Markdown, and local print
+- 🔁 Import/export JSON; import Markdown, text, and text-extractable PDFs, including legacy Magic Resume web data
+- 🔐 No cloud AI, network API, or remote-image loading. Web features that depend on hosted AI proofreading/polishing are intentionally not connected; scanned PDFs need local OCR before importing their text
 
-[简体中文](./README.zh-CN.md) | English
+## Run
 
-</div>
+Python 3.10 or later is required. The app uses PySide6 Essentials (without Qt WebEngine); Node.js, pnpm, Docker, and a browser are not required.
 
-Magic Resume is a modern online resume editor that makes creating professional resumes simple and enjoyable. Built with TanStack Start and Framer Motion, it supports real-time preview and custom themes.
+### Windows
 
-## 📸 Screenshots
-
-<img width="1920" height="1440" alt="336_1x_shots_so" src="https://github.com/user-attachments/assets/18969a17-06f8-4a4b-94eb-284ba8442620" />
-
-
-## ✨ Features
-
-- 🚀 Built with TanStack Start
-- 💫 Smooth animations (Framer Motion)
-- 🎨 Custom theme support
-- 📱 Responsive design
-- 🌙 Dark mode
-- 📤 Export to PDF
-- 🔄 Real-time preview
-- 💾 Auto-save
-- 🔒 Local storage
-
-## 🛠️ Tech Stack
-
-- TanStack Start
-- TypeScript
-- Motion
-- Tiptap
-- Tailwind CSS
-- Zustand
-- Shadcn/ui
-- Lucide Icons
-
-## 🚀 Quick Start
-
-1. Clone the project
-
-```bash
-git clone git@github.com:JOYCEQL/magic-resume.git
-cd magic-resume
+```powershell
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
 ```
 
-2. Install dependencies
+You can also install the dependency and launch `start.bat`.
+
+### macOS / Linux
 
 ```bash
-pnpm install
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
 ```
 
-3. Start development server
+Alternatively:
 
 ```bash
-pnpm dev
+python -m resume_desktop
 ```
 
-4. Open browser and visit `http://localhost:3000`
-
-## 📦 Build and Deploy
+Optional editable install:
 
 ```bash
-pnpm build
+pip install -e .
+magic-resume
 ```
 
+## Local data
 
-## 🐳 Docker Deployment
+On first launch, the app creates `resumes.sqlite3` in the user's application data directory:
 
-### Docker Compose
+- Windows: `%LOCALAPPDATA%\MagicResume\resumes.sqlite3`
+- macOS: `~/Library/Application Support/MagicResume/resumes.sqlite3`
+- Linux: `$XDG_DATA_HOME/magic-resume/resumes.sqlite3`, or `~/.local/share/magic-resume/resumes.sqlite3` when `XDG_DATA_HOME` is unset
 
-1. Ensure you have Docker and Docker Compose installed
+Use **Open local data folder** in the sidebar to open that directory. **Set local backup folder** mirrors each resume to an individual JSON file on this device; this is one-way and does not merge changes made in that folder. You can also import JSON manually; import creates a new local resume and does not modify the source file.
 
-2. Run the following command in the project root directory:
+## Development and tests
 
 ```bash
-docker compose up -d
+python -m unittest discover -s tests -v
 ```
 
-This will:
+The desktop data model, SQLite storage, and resume preview use local Python code and make no network requests. The former Web/Node source remains in the repository as a migration reference; the current desktop entry point is `main.py` / `python -m resume_desktop`. Running it does not start the old web service or read the web app's environment variables.
 
-- Automatically build the application image
-- Start the container in the background
+## License
 
-
-## 📝 License and Commercial Use
-
-The source code of this project is open-sourced under the **Apache 2.0** license, but with **strict commercial use restrictions**:
-
-- **Free for Personal Use**: Free to use purely for personal, non-commercial purposes (e.g., personal learning, creating your own resume).
-- **Commercial License Required**: Unauthorized commercial use is strictly prohibited. Any organization or individual that provides it as a service (SaaS/PaaS, etc.) to the public for profit, uses it for enterprise commercial operations, or conducts secondary commercial development, **must obtain a commercial license, regardless of whether the source code has been modified**.
-
-Please see the [LICENSE](LICENSE) file for detailed terms.
-
-## 🗺️ Roadmap
-
-- [x] AI-assisted writing
-- [x] Multi-language support
-- [ ] Support for more resume templates
-- [ ] Support for more export formats
-- [ ] Import PDF, Markdown, etc.
-- [x] Custom model
-- [x] Auto one page
-- [ ] Online resume hosting
-
-## 📈 Star History
-
-<a href="https://star-history.com/#JOYCEQL/magic-resume&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=JOYCEQL/magic-resume&type=Date" />
- </picture>
-</a>
-
-## 📞 Contact
-
-You can follow the latest updates via:
-
-- Author: Siyue
-- X: @GuangzhouY81070
-- Discord: Join our community https://discord.gg/9mWgZrW3VN
-- Email: 18806723365@163.com
-
-
-- Project Homepage: https://github.com/JOYCEQL/magic-resume
-
-## 🌟 Support
-
-If you find this project helpful, please give it a star ⭐️
-
-## ❤️ Sponsors
-
-<div align="center">
-  <h3>Sponsors</h3>
-  <p>If you sponsored this project but are not listed here, please contact me.</p>
-  <p>
-    <a href="https://github.com/yj147">
-      <img src="https://github.com/yj147.png?size=40" width="40" height="40" alt="@yj147" />
-    </a>
-    <a href="https://github.com/someone1128">
-      <img src="https://github.com/someone1128.png?size=40" width="40" height="40" alt="@someone1128" />
-    </a>
-    <!-- Add more sponsors here:
-    <a href="https://github.com/<username>">
-      <img src="https://github.com/<username>.png?size=40" width="40" height="40" alt="@<username>" />
-    </a>
-    -->
-  </p>
-</div>
+See [LICENSE](LICENSE) for the project's license and use restrictions.
