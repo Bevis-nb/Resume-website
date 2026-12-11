@@ -1,6 +1,5 @@
 import { toast } from "sonner";
 import type { jsPDF as JsPDF } from "jspdf";
-import { PDF_EXPORT_CONFIG } from "@/config";
 import { getFontFaceCss, normalizeFontFamily } from "@/utils/fonts";
 import { ResumeData } from "@/types/resume";
 import { generateResumeMarkdown, ResumeMarkdownOptions } from "@/utils/markdown";
@@ -28,44 +27,6 @@ const downloadBlob = (blob: Blob, fileName: string) => {
 const downloadTextFile = (content: string, fileName: string, mimeType: string) => {
   const blob = new Blob([content], { type: mimeType });
   downloadBlob(blob, fileName);
-};
-
-export const getOptimizedStyles = () => {
-  const styleCache = new Map();
-  const startTime = performance.now();
-
-  const styles = Array.from(document.styleSheets)
-    .map((sheet) => {
-      try {
-        return Array.from(sheet.cssRules)
-          .filter((rule) => {
-            const ruleText = rule.cssText;
-            const normalizedRuleText = ruleText.toLowerCase();
-            if (styleCache.has(ruleText)) return false;
-            styleCache.set(ruleText, true);
-
-            if (rule instanceof CSSFontFaceRule) return false;
-            if (rule instanceof CSSImportRule) return false;
-            if (normalizedRuleText.includes("fonts.googleapis.com")) return false;
-            if (normalizedRuleText.includes("fonts.gstatic.com")) return false;
-            if (ruleText.includes("font-family")) return false;
-            if (ruleText.includes("@keyframes")) return false;
-            if (ruleText.includes("animation")) return false;
-            if (ruleText.includes("transition")) return false;
-            if (ruleText.includes("hover")) return false;
-            return true;
-          })
-          .map((rule) => rule.cssText)
-          .join("\n");
-      } catch (e) {
-        console.warn("Style processing error:", e);
-        return "";
-      }
-    })
-    .join("\n");
-
-  console.log(`Style processing took ${performance.now() - startTime}ms`);
-  return styles;
 };
 
 export const optimizeImages = async (element: HTMLElement) => {
@@ -309,7 +270,7 @@ const bakeObjectFitCoverImages = async (element: HTMLElement) => {
   }));
 };
 
-interface LongPageCapture {
+interface ResumeCapture {
   container: HTMLDivElement;
   clonedElement: HTMLElement;
   contentWidthPx: number;
@@ -317,11 +278,16 @@ interface LongPageCapture {
   pageHeightMm: number;
 }
 
-const prepareLongPageCapture = async ({
+const prepareResumeCapture = async ({
   elementId,
   pagePadding,
-  fontFamily
-}: Pick<ExportToPdfOptions, "elementId" | "pagePadding" | "fontFamily">): Promise<LongPageCapture> => {
+  fontFamily,
+  addBottomSpacer = true,
+  containerWidthMm = A4_WIDTH_MM
+}: Pick<ExportToPdfOptions, "elementId" | "pagePadding" | "fontFamily"> & {
+  addBottomSpacer?: boolean;
+  containerWidthMm?: number;
+}): Promise<ResumeCapture> => {
   let container: HTMLDivElement | null = null;
 
   try {
@@ -342,18 +308,20 @@ const prepareLongPageCapture = async ({
     clonedElement.style.setProperty("background", "white", "important");
     clonedElement.style.setProperty("font-family", selectedFontFamily, "important");
 
-    const bottomSpacer = document.createElement("div");
-    bottomSpacer.setAttribute("aria-hidden", "true");
-    bottomSpacer.style.width = "100%";
-    bottomSpacer.style.height = `${Math.ceil(LONG_PAGE_BOTTOM_SAFE_AREA_PX / previewScale)}px`;
-    bottomSpacer.style.pointerEvents = "none";
-    clonedElement.appendChild(bottomSpacer);
+    if (addBottomSpacer) {
+      const bottomSpacer = document.createElement("div");
+      bottomSpacer.setAttribute("aria-hidden", "true");
+      bottomSpacer.style.width = "100%";
+      bottomSpacer.style.height = `${Math.ceil(LONG_PAGE_BOTTOM_SAFE_AREA_PX / previewScale)}px`;
+      bottomSpacer.style.pointerEvents = "none";
+      clonedElement.appendChild(bottomSpacer);
+    }
 
     container = document.createElement("div");
     container.style.position = "fixed";
     container.style.left = "-10000px";
     container.style.top = "0";
-    container.style.width = `${A4_WIDTH_MM}mm`;
+    container.style.width = `${containerWidthMm}mm`;
     container.style.background = "white";
     container.style.pointerEvents = "none";
     container.style.zIndex = "-1";
@@ -405,7 +373,7 @@ const renderLongPageCanvas = async ({
   clonedElement,
   contentWidthPx,
   contentHeightPx
-}: Pick<LongPageCapture, "clonedElement" | "contentWidthPx" | "contentHeightPx">) => {
+}: Pick<ResumeCapture, "clonedElement" | "contentWidthPx" | "contentHeightPx">) => {
   const { default: html2canvas } = await import("html2canvas");
 
   return html2canvas(clonedElement, {
@@ -449,11 +417,11 @@ export const exportToLongPagePdf = async ({
   const exportStartTime = performance.now();
   onStart?.();
 
-  let capture: LongPageCapture | null = null;
+  let capture: ResumeCapture | null = null;
   let canvas: HTMLCanvasElement | null = null;
 
   try {
-    capture = await prepareLongPageCapture({
+    capture = await prepareResumeCapture({
       elementId,
       pagePadding,
       fontFamily
@@ -512,11 +480,11 @@ export const exportToLongPageImage = async ({
   const exportStartTime = performance.now();
   onStart?.();
 
-  let capture: LongPageCapture | null = null;
+  let capture: ResumeCapture | null = null;
   let canvas: HTMLCanvasElement | null = null;
 
   try {
-    capture = await prepareLongPageCapture({
+    capture = await prepareResumeCapture({
       elementId,
       pagePadding,
       fontFamily
@@ -557,79 +525,60 @@ export const exportToPdf = async ({
   const exportStartTime = performance.now();
   onStart?.();
 
+  let capture: ResumeCapture | null = null;
+
   try {
-    const pdfElement = document.querySelector<HTMLElement>(`#${elementId}`);
-    if (!pdfElement) {
-      throw new Error(`PDF element #${elementId} not found`);
-    }
+    const marginMm = Math.max(0, pagePadding) / PX_PER_MM;
 
-    const clonedElement = pdfElement.cloneNode(true) as HTMLElement;
-    const selectedFontFamily = normalizeFontFamily(fontFamily);
-    const transformValue = clonedElement.style.transform || "";
-    const scaleMatch = transformValue.match(/scale\(([\d.]+)\)/);
-    
-    if (scaleMatch) {
-      const scale = Number(scaleMatch[1]);
-      if (Number.isFinite(scale) && scale > 0 && scale < 1) {
-        // 服务端导出前将 transform 缩放转为 zoom，避免分页计算偏差
-        clonedElement.style.removeProperty("transform");
-        clonedElement.style.removeProperty("transform-origin");
-        clonedElement.style.setProperty("width", "100%", "important");
-        clonedElement.style.setProperty("zoom", String(scale));
-      }
-    }
-
-    // 采用 PdfExport.tsx 中的逻辑，统一宽度和 padding 处理
-    clonedElement.style.setProperty("width", "100%", "important");
-    clonedElement.style.setProperty("padding", "0", "important");
-    clonedElement.style.setProperty("box-sizing", "border-box");
-    clonedElement.style.setProperty("font-family", selectedFontFamily, "important");
-
-    hidePageBreakLines(clonedElement);
-
-    const [capturedStyles] = await Promise.all([
-      getOptimizedStyles(),
-      optimizeImages(clonedElement)
-    ]);
-
-    // 注入 PdfExport.tsx 中的样式增强
-    const styles = `
-      ${capturedStyles}
-      html, body { background: white !important; background-color: white !important; }
-      html, body, #${elementId} {
-        background: white !important;
-        background-color: white !important;
-        font-family: ${selectedFontFamily} !important;
-      }
-    `;
-
-    const response = await fetch("/api-proxy/generate-pdf", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        content: clonedElement.outerHTML,
-        styles,
-        margin: pagePadding
-      }),
-      signal: AbortSignal.timeout(PDF_EXPORT_CONFIG.TIMEOUT)
+    // Render entirely in the browser. No resume HTML or images are sent to a PDF API.
+    capture = await prepareResumeCapture({
+      elementId,
+      pagePadding: 0,
+      fontFamily,
+      addBottomSpacer: false,
+      containerWidthMm: A4_WIDTH_MM - 2 * marginMm
     });
 
-    if (!response.ok) {
-      throw new Error(`PDF generation failed: ${response.status}`);
-    }
-
-    const blob = await response.blob();
+    const { default: html2pdf } = await import("html2pdf.js");
     const fileName = `${getSafeFileName(title)}.pdf`;
-    downloadBlob(blob, fileName);
+
+    await html2pdf()
+      .set({
+        margin: marginMm,
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: "#ffffff",
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: Math.ceil(A4_WIDTH_MM * PX_PER_MM),
+          windowHeight: Math.ceil(capture.contentHeightPx + LONG_PAGE_CAPTURE_BUFFER_PX)
+        },
+        jsPDF: {
+          unit: "mm",
+          format: "a4",
+          orientation: "portrait",
+          compress: true
+        },
+        pagebreak: {
+          mode: ["css", "legacy"]
+        }
+      })
+      .from(capture.clonedElement)
+      .save();
 
     if (successMessage) toast.success(successMessage);
-    console.log(`Total export took ${performance.now() - exportStartTime}ms`);
+    console.log(`Total local PDF export took ${performance.now() - exportStartTime}ms`);
   } catch (error) {
-    console.error("Export error:", error);
+    console.error("Local PDF export error:", error);
     if (errorMessage) toast.error(errorMessage);
   } finally {
+    if (capture?.container.parentNode) {
+      capture.container.parentNode.removeChild(capture.container);
+    }
     onEnd?.();
   }
 };

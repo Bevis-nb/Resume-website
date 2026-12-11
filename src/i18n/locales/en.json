@@ -261,17 +261,17 @@
     "modal": {
       "title": "Export Resume",
       "subtitle": "Select the format you want to export your resume",
-      "pdfDesc": "High-precision rendering with 100% format accuracy. Recommended for job applications.",
+      "pdfDesc": "Render a paginated A4 PDF locally in your browser; no PDF service is required. Pages are image-rendered. For selectable text or ATS parsing, use Browser Print.",
       "longPagePdfDesc": "Renders the entire resume as an image in a custom-height, single-page PDF. Best for online preview and sharing; not recommended for printing, text selection, or ATS parsing.",
       "longPageImageDesc": "Exports the entire resume as a single tall PNG. Best for mobile preview, portfolios, and image uploads; not recommended for formal applications or printing.",
-      "printDesc": "Save via system print dialog. Use as a fallback or for custom margins.",
+      "printDesc": "Open the browser print dialog and save as PDF. Text remains selectable, making this option better for ATS parsing and custom print settings.",
       "jsonDesc": "Export your resume data as JSON to backup or transfer between devices.",
       "markdownDesc": "Convert to plain Markdown text for easy sharing with AI models.",
-      "privacyNotice": "Magic Resume promise never to collect, upload, or store any of your resume data. Your privacy is fully protected."
+      "privacyNotice": "PDFs are generated locally in your browser; resume contents are not sent to a PDF service."
     },
     "button": {
       "export": "Export",
-      "exportPdf": "Export PDF (Server)",
+      "exportPdf": "Export PDF (Local)",
       "exportLongPagePdf": "PDF (Long Page)",
       "exportLongPageImage": "PNG (Long Image)",
       "exportJson": "Export JSON Config",
@@ -279,7 +279,7 @@
       "exporting": "Exporting...",
       "exportingJson": "Exporting...",
       "exportingMarkdown": "Exporting...",
-      "print": "Browser Print"
+      "print": "PDF (Print)"
     },
     "toast": {
       "success": "PDF exported successfully",
@@ -819,11 +819,11 @@
       },
       "export-failure": {
         "question": "What if export fails or style is broken?",
-        "answer": "1. We recommend using Google Chrome (https://www.google.cn/intl/zh-CN/chrome/) for best compatibility.\n2. If it still fails, try in 'Incognito Mode' to exclude extension interference.\n3. Alternatively, click 'PDF (Backup)' in the export menu and select 'Save as PDF' in the print dialog."
+        "answer": "1. Use the latest version of Chrome or Edge for best compatibility.\n2. If local PDF export still fails, try 'Incognito Mode' to exclude extension interference.\n3. Alternatively, choose 'PDF (Print)' and select 'Save as PDF' in the browser print dialog."
       },
       "export-methods": {
         "question": "Which export format should I use?",
-        "answer": "• PDF: Uses the backend service for high-precision rendering. Recommended for formal applications, printing, and archiving.\n\n• PDF (Long Page): Renders the resume as an image in a custom-height, single-page PDF. Best for online preview and sharing; not recommended for printing, text selection, or ATS parsing.\n\n• PNG (Long Image): Exports the resume as one tall image. Best for mobile preview, portfolios, and image-upload workflows.\n\n• PDF (Backup): Uses the browser's print dialog to save a PDF. Use it when the primary export service is unavailable or when you need to adjust print margins manually.\n\n• JSON Config: Exports a resume data backup for restoration or migration.\n\n• Markdown: Exports plain text for use in other tools."
+        "answer": "• PDF (Local): Renders a paginated PDF in your browser without sending resume content to a PDF service. Pages are image-rendered, so text is not directly selectable; use PDF (Print) for formal applications or ATS parsing.\n\n• PDF (Long Page): Renders the resume as an image in a custom-height, single-page PDF. Best for online preview and sharing; not recommended for printing, text selection, or ATS parsing.\n\n• PNG (Long Image): Exports the resume as one tall image. Best for mobile preview, portfolios, and image-upload workflows.\n\n• PDF (Print): Uses the browser's print dialog to save a PDF with selectable text. Use it for ATS parsing or to adjust print settings manually.\n\n• JSON Config: Exports a resume data backup for restoration or migration.\n\n• Markdown: Exports plain text for use in other tools."
       },
       "drag-and-drop": {
         "question": "How do I drag and drop to reorder modules?",
